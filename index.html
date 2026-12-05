@@ -775,6 +775,62 @@
     .scroll-top:hover{transform:translateY(-2px)}
     .scroll-top:focus{outline:none; box-shadow:0 0 0 3px var(--focus)}
     .scroll-top svg{width:24px; height:24px}
+
+    /* ===== Promo popup NEW YEAR 2027 ===== */
+    .promo-backdrop{
+      position:fixed; inset:0; z-index:9999;
+      display:flex; align-items:center; justify-content:center;
+      padding:18px; background:rgba(12,6,4,.62);
+      -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+      opacity:0; transition:opacity .35s ease;
+    }
+    .promo-backdrop[hidden]{display:none}
+    .promo-backdrop.show{opacity:1}
+    .promo-box{
+      position:relative; width:min(92vw, 520px, 84vh); aspect-ratio:1/1;
+      border-radius:14px; overflow:hidden;
+      box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(201,169,110,.35);
+      transform:translateY(14px) scale(.97); transition:transform .35s ease;
+    }
+    .promo-backdrop.show .promo-box{transform:none}
+    .promo-img{display:block; width:100%; height:100%; object-fit:cover; background:#3a0d16}
+    .promo-close{
+      position:absolute; top:3.2%; right:3.2%;
+      width:clamp(32px, 8%, 42px); height:clamp(32px, 8%, 42px);
+      display:flex; align-items:center; justify-content:center;
+      border-radius:50%; border:1px solid rgba(201,169,110,.6);
+      background:rgba(30,10,12,.72); color:#f3e6cf; cursor:pointer; padding:0;
+      transition:background .2s ease, transform .2s ease;
+    }
+    .promo-close:hover{background:rgba(60,18,24,.9); transform:rotate(90deg)}
+    .promo-close svg{width:46%; height:46%}
+    .promo-copy{
+      position:absolute; left:4.9%; top:56.1%; width:90.1%; height:13.2%;
+      border:0; border-radius:2.4% / 18%; padding:0 3.2% 0 0;
+      background:transparent; cursor:pointer;
+      display:flex; align-items:center; justify-content:flex-end;
+      transition:box-shadow .25s ease, background .25s ease;
+    }
+    .promo-copy:hover, .promo-copy:focus-visible{
+      background:rgba(243,230,207,.06);
+      box-shadow:0 0 0 2px rgba(243,230,207,.55), 0 0 22px rgba(201,169,110,.45);
+      outline:none;
+    }
+    .promo-copy-icon{
+      width:clamp(34px, 10%, 50px); aspect-ratio:1/1;
+      display:flex; align-items:center; justify-content:center;
+      border-radius:50%; color:#2a0a10;
+      background:linear-gradient(160deg, #f6ead4 0%, #d9bf8e 100%);
+      box-shadow:0 4px 14px rgba(0,0,0,.35);
+      transition:transform .2s ease;
+    }
+    .promo-copy:hover .promo-copy-icon{transform:scale(1.07)}
+    .promo-copy-icon svg{width:50%; height:50%}
+    .promo-copy .ic-check{display:none}
+    .promo-copy.copied .ic-copy{display:none}
+    .promo-copy.copied .ic-check{display:block}
+    .promo-copy.copied .promo-copy-icon{background:linear-gradient(160deg, #e9f3df 0%, #b9d39a 100%); color:#1f3a12}
+    .promo-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
   </style>
 </head>
 
@@ -2162,6 +2218,72 @@
         alert('Не получилось отправить заявку. Напишите в Telegram.');
       }
     });
+  </script>
+  <div class="promo-backdrop" id="promoPopup" role="dialog" aria-modal="true" aria-label="Новогодний промокод -20%" hidden>
+    <div class="promo-box">
+      <img class="promo-img" data-src="promo-ny2027.webp" alt="-20% на все услуги. Промокод NEW YEAR 2027 - введите его в поле «Комментарий» при записи" width="1254" height="1254" />
+      <button class="promo-close" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button class="promo-copy" type="button" aria-label="Скопировать промокод NEW YEAR 2027">
+        <span class="promo-copy-icon">
+          <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </span>
+      </button>
+      <span class="promo-sr" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var CODE = 'NEW YEAR 2027';
+    var KEY = 'promoNY2027Closed';
+    var pop = document.getElementById('promoPopup');
+    if(!pop) return;
+    var img = pop.querySelector('.promo-img');
+    var copyBtn = pop.querySelector('.promo-copy');
+    var live = pop.querySelector('.promo-sr');
+    try { if(sessionStorage.getItem(KEY)) return; } catch(e){}
+
+    function open(){
+      img.src = img.getAttribute('data-src');
+      pop.hidden = false;
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ pop.classList.add('show'); }); });
+      document.addEventListener('keydown', onKey);
+    }
+    function close(){
+      pop.classList.remove('show');
+      document.removeEventListener('keydown', onKey);
+      try { sessionStorage.setItem(KEY, '1'); } catch(e){}
+      setTimeout(function(){ pop.hidden = true; }, 350);
+    }
+    function onKey(e){ if(e.key === 'Escape') close(); }
+
+    function fallbackCopy(){
+      var ta = document.createElement('textarea');
+      ta.value = CODE; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    function done(){
+      copyBtn.classList.add('copied');
+      copyBtn.setAttribute('aria-label', 'Промокод NEW YEAR 2027 скопирован');
+      live.textContent = 'Промокод скопирован';
+    }
+    copyBtn.addEventListener('click', function(){
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(CODE).then(done, function(){ if(fallbackCopy()) done(); });
+      } else if(fallbackCopy()) { done(); }
+    });
+    pop.querySelector('.promo-close').addEventListener('click', close);
+    pop.addEventListener('click', function(e){ if(e.target === pop) close(); });
+
+    setTimeout(open, 1500);
+  })();
   </script>
 </body>
 </html>
